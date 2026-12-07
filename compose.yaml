@@ -1,0 +1,79 @@
+# =============================================================================
+# Étapes 6, 7 et 8 : Orchestration Multi-Conteneurs Docker Compose
+# Architecture : frontend (Nginx) -> backend (Flask) -> db (MySQL 8.0)
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Service 1 : Base de données MySQL 8.0 avec volume persistant mysql-data
+  # ---------------------------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: novastock-db
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: products_db
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppassword
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  # ---------------------------------------------------------------------------
+  # Service 2 : Backend API REST Python + Flask (DB_HOST=db)
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: novastock-backend:1.0
+    container_name: novastock-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: appuser
+      DB_PASSWORD: apppassword
+      DB_NAME: products_db
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # ---------------------------------------------------------------------------
+  # Service 3 : Frontend Web Nginx exposé sur http://localhost:8080
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: novastock-frontend:1.0
+    container_name: novastock-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+# Volume nommé pour la persistance des données MySQL (Étape 8)
+volumes:
+  mysql-data:
+    name: mysql-data
+
+# Réseau Docker bridge dédié à la communication inter-services (Étape 7)
+networks:
+  app-network:
+    driver: bridge

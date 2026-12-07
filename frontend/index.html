@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NOVA STOCK — Studio de Gestion des Produits</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- Effets lumineux d'arrière-plan -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Barre de navigation -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none">
+                        <defs>
+                            <linearGradient id="novaGrad" x1="0" y1="0" x2="36" y2="36">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="50%" stop-color="#0ea5e9"/>
+                                <stop offset="100%" stop-color="#10b981"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="36" height="36" rx="10" fill="url(#novaGrad)"/>
+                        <path d="M18 7L27 12.2V23.8L18 29L9 23.8V12.2L18 7Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M18 18L27 12.2M18 18L9 12.2M18 18V29" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">NOVA STOCK</h1>
+                    <p class="brand-subtitle">Studio de Gestion des Produits</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <button id="healthBadge" class="health-pill checking" type="button" title="État de la connexion Frontend → Backend → MySQL">
+                    <span class="pulse-dot"></span>
+                    <span id="healthText">Connexion API...</span>
+                </button>
+
+                <button id="themeToggle" class="icon-btn" type="button" title="Changer de thème" aria-label="Changer de thème">
+                    <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                    </svg>
+                    <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+
+                <button id="openAddModalBtn" class="btn btn-primary" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    <span>Nouveau Produit</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Bandeau analytique KPI -->
+        <section class="kpi-grid" aria-label="Indicateurs clés de l'inventaire">
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-label">Références actives</span>
+                    <span class="kpi-icon indigo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="kpi-value" id="kpiTotalProducts">—</div>
+                <div class="kpi-meta" id="kpiCategoriesMeta">Chargement...</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-label">Unités en stock</span>
+                    <span class="kpi-icon sky">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="kpi-value" id="kpiTotalUnits">—</div>
+                <div class="kpi-meta" id="kpiInStockMeta">Produits disponibles</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-label">Valeur de l'inventaire</span>
+                    <span class="kpi-icon emerald">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="kpi-value" id="kpiTotalValue">—</div>
+                <div class="kpi-meta">Valorisation temps réel MySQL</div>
+            </article>
+
+            <article class="kpi-card kpi-clickable" id="kpiAlertCard" title="Cliquer pour filtrer les produits en alerte">
+                <div class="kpi-header">
+                    <span class="kpi-label">Alertes de stock</span>
+                    <span class="kpi-icon amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="kpi-value" id="kpiAlerts">—</div>
+                <div class="kpi-meta" id="kpiAlertsMeta">Faible &amp; rupture</div>
+            </article>
+        </section>
+
+        <!-- Répartition visuelle par catégorie -->
+        <section class="distribution-panel" aria-label="Répartition par catégorie">
+            <div class="distribution-header">
+                <span class="section-eyebrow">Répartition du catalogue par catégorie</span>
+                <span class="distribution-hint" id="catalogSummaryText">Synchronisé avec MySQL 8.0</span>
+            </div>
+            <div class="distribution-bar" id="categoryBar"></div>
+            <div class="category-chips" id="categoryChips"></div>
+        </section>
+
+        <!-- Barre d'outils : Recherche, filtres, tri et mode d'affichage -->
+        <section class="toolbar" aria-label="Filtres et recherche">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input id="searchInput" type="search" placeholder="Rechercher par nom, SKU, fournisseur ou description..." autocomplete="off" />
+            </div>
+
+            <div class="toolbar-controls">
+                <select id="statusFilter" class="select-input" aria-label="Filtrer par statut de stock">
+                    <option value="">Tous les statuts</option>
+                    <option value="in_stock">En stock</option>
+                    <option value="low_stock">Stock faible</option>
+                    <option value="out_of_stock">Rupture</option>
+                </select>
+
+                <select id="sortSelect" class="select-input" aria-label="Trier les produits">
+                    <option value="newest">Plus récents</option>
+                    <option value="name_asc">Nom (A → Z)</option>
+                    <option value="price_asc">Prix croissant</option>
+                    <option value="price_desc">Prix décroissant</option>
+                    <option value="stock_asc">Stock croissant</option>
+                    <option value="stock_desc">Stock décroissant</option>
+                </select>
+
+                <div class="view-switcher" role="group" aria-label="Mode d'affichage">
+                    <button id="gridViewBtn" class="view-btn active" type="button" title="Vue Grille Créative">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+                        </svg>
+                    </button>
+                    <button id="tableViewBtn" class="view-btn" type="button" title="Vue Tableau Compact">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Zone de contenu : Grille ou Tableau -->
+        <section id="productsContainer" class="products-grid" aria-live="polite"></section>
+
+        <!-- État vide -->
+        <section id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M24 6L40 15V33L24 42L8 33V15L24 6Z"/>
+                    <path d="M24 24L40 15M24 24L8 15M24 24V42"/>
+                </svg>
+            </div>
+            <h3>Aucun produit trouvé</h3>
+            <p>Essayez de modifier vos filtres ou ajoutez une nouvelle référence à votre catalogue.</p>
+            <button id="emptyResetBtn" class="btn btn-secondary" type="button">Réinitialiser les filtres</button>
+        </section>
+    </main>
+
+    <!-- Pied de page Architecture DevOps -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <span><strong>NOVA STOCK</strong> • Projet DevOps Multi-Conteneurs Docker Compose</span>
+            <span class="footer-pipeline">
+                <span class="node">Frontend Nginx (:8080)</span>
+                <span class="arrow">→</span>
+                <span class="node">Backend Flask (:5000)</span>
+                <span class="arrow">→</span>
+                <span class="node">MySQL 8.0 (DB_HOST=db • Volume mysql-data)</span>
+            </span>
+        </div>
+    </footer>
+
+    <!-- Modale Création / Modification avec Aperçu Temps Réel -->
+    <div id="productModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-dialog modal-wide">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalTitle">Ajouter un produit</h2>
+                    <p id="modalSubtitle" class="modal-subtitle">Enregistrement immédiat via l'API REST Flask dans MySQL 8.0</p>
+                </div>
+                <button class="modal-close" id="closeProductModal" type="button" aria-label="Fermer">&times;</button>
+            </div>
+
+            <form id="productForm" class="modal-body-grid">
+                <input type="hidden" id="productId" />
+
+                <div class="form-column">
+                    <div class="form-row">
+                        <div class="form-group flex-2">
+                            <label for="inputName">Nom du produit <span class="required">*</span></label>
+                            <input id="inputName" type="text" required maxlength="120" placeholder="ex. Moniteur OLED Studio 32&quot;" />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="inputSku">Code SKU</label>
+                            <input id="inputSku" type="text" maxlength="32" placeholder="Auto (NV-...)" />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="inputCategory">Catégorie <span class="required">*</span></label>
+                            <select id="inputCategory" required>
+                                <option value="Audio">Audio</option>
+                                <option value="Informatique">Informatique</option>
+                                <option value="Éclairage">Éclairage</option>
+                                <option value="Mobilier">Mobilier</option>
+                                <option value="Accessoires">Accessoires</option>
+                                <option value="Autre">Autre</option>
+                            </select>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="inputSupplier">Fournisseur</label>
+                            <input id="inputSupplier" type="text" maxlength="100" placeholder="ex. Studio Nova Supply" />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="inputPrice">Prix unitaire (€) <span class="required">*</span></label>
+                            <input id="inputPrice" type="number" step="0.01" min="0" required placeholder="199.90" />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="inputStock">Stock actuel <span class="required">*</span></label>
+                            <input id="inputStock" type="number" min="0" required placeholder="15" />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="inputMinStock">Seuil d'alerte</label>
+                            <input id="inputMinStock" type="number" min="0" value="5" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Couleur d'accentuation de la carte</label>
+                        <div class="color-swatches" id="colorSwatches">
+                            <button type="button" class="swatch active" data-color="#6366f1" style="--swatch:#6366f1" aria-label="Indigo"></button>
+                            <button type="button" class="swatch" data-color="#0ea5e9" style="--swatch:#0ea5e9" aria-label="Bleu ciel"></button>
+                            <button type="button" class="swatch" data-color="#10b981" style="--swatch:#10b981" aria-label="Émeraude"></button>
+                            <button type="button" class="swatch" data-color="#f59e0b" style="--swatch:#f59e0b" aria-label="Ambre"></button>
+                            <button type="button" class="swatch" data-color="#ec4899" style="--swatch:#ec4899" aria-label="Rose"></button>
+                            <button type="button" class="swatch" data-color="#8b5cf6" style="--swatch:#8b5cf6" aria-label="Violet"></button>
+                            <button type="button" class="swatch" data-color="#14b8a6" style="--swatch:#14b8a6" aria-label="Turquoise"></button>
+                            <button type="button" class="swatch" data-color="#f97316" style="--swatch:#f97316" aria-label="Corail"></button>
+                        </div>
+                        <input type="hidden" id="inputAccentColor" value="#6366f1" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inputDescription">Description</label>
+                        <textarea id="inputDescription" rows="3" placeholder="Décrivez les caractéristiques techniques et points forts du produit..."></textarea>
+                    </div>
+
+                    <div class="modal-footer-inline">
+                        <button type="button" class="btn btn-secondary" id="cancelProductModal">Annuler</button>
+                        <button type="submit" class="btn btn-primary" id="saveProductBtn">Enregistrer le produit</button>
+                    </div>
+                </div>
+
+                <!-- Aperçu en direct -->
+                <aside class="preview-column" aria-label="Aperçu en direct de la carte produit">
+                    <span class="preview-label">Aperçu temps réel</span>
+                    <div id="livePreviewCard" class="product-card preview-card"></div>
+                </aside>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Confirmation de Suppression -->
+    <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal-dialog modal-small">
+            <div class="modal-header">
+                <h2 id="deleteModalTitle">Confirmer la suppression</h2>
+                <button class="modal-close" id="closeDeleteModal" type="button" aria-label="Fermer">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer définitivement le produit <strong id="deleteProductName"></strong> ?</p>
+                <p class="delete-warning">Cette action envoie une requête <code>DELETE /api/products/:id</code> et supprime l'enregistrement dans MySQL.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Supprimer définitivement</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Diagnostic Architecture Docker -->
+    <div id="healthModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="healthModalTitle">
+        <div class="modal-dialog modal-small">
+            <div class="modal-header">
+                <h2 id="healthModalTitle">Diagnostic Réseau Docker</h2>
+                <button class="modal-close" id="closeHealthModal" type="button" aria-label="Fermer">&times;</button>
+            </div>
+            <div class="modal-body" id="healthDetailsBody">
+                <p>Vérification en cours...</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="refreshHealthBtn">Actualiser</button>
+                <button type="button" class="btn btn-primary" id="okHealthBtn">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteneur Notifications Toast -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
